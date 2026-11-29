@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+
+// Коментар - це просто набір даних: хто написав, що написав і коли.
+struct Comment
+{
+    public string AuthorNickname;  // нікнейм автора коментаря
+    public string Text;            // текст коментаря
+    public DateTime Date;          // дата і час коментаря
+
+    public Comment(string authorNickname, string text, DateTime date)
+    {
+        AuthorNickname = authorNickname;
+        Text = text;
+        Date = date;
+    }
+}
+
+class Post
+{
+    public DateTime Date;            // дата створення
+    public string Text;              // текст поста
+    public int Likes;                // кількість лайків
+    public List<Comment> Comments;   // коментарі до поста
+
+    public Post(string text, DateTime date)
+    {
+        Text = text;
+        Date = date;
+        Likes = 0;
+        Comments = new List<Comment>();
+    }
+
+    // Виводить повну інформацію про пост
+    public void Print()
+    {
+        Console.WriteLine("Дата: " + Date.ToString("dd.MM.yyyy HH:mm"));
+        Console.WriteLine("Текст: " + Text);
+        Console.WriteLine("Лайки: " + Likes);
+        Console.WriteLine("Коментарі (" + Comments.Count + "):");
+
+        if (Comments.Count == 0)
+        {
+            Console.WriteLine("   немає");
+        }
+
+        for (int i = 0; i < Comments.Count; i++)
+        {
+            Console.WriteLine("   " + Comments[i].AuthorNickname + ": " + Comments[i].Text +
+                              " (" + Comments[i].Date.ToString("dd.MM.yyyy HH:mm") + ")");
+        }
+    }
+}
+
+class User
+{
+    public string Name;        // ім'я
+    public string Email;       // імейл
+    public string Nickname;    // нікнейм у форматі @nickname
+    public List<Post> Posts;   // пости користувача (від найстаршого до найновішого)
+
+    public User(string name, string email, string nickname)
+    {
+        Name = name;
+        Email = email;
+        Nickname = nickname;
+        Posts = new List<Post>();
+    }
+
+    // Додає пост із заданою датою (для початкових даних у коді)
+    public void AddPost(string text, DateTime date)
+    {
+        Posts.Add(new Post(text, date));
+    }
+
+    // Створює новий пост з поточною датою
+    public void CreatePost(string text)
+    {
+        Posts.Add(new Post(text, DateTime.Now));
+        Console.WriteLine(Nickname + " публікує новий пост: \"" + text + "\"");
+    }
+
+    // Видаляє пост, але тільки якщо це власний пост
+    public void DeletePost(Post post)
+    {
+        // Remove повертає true, якщо пост був у списку і його видалено
+        if (Posts.Remove(post))
+        {
+            Console.WriteLine(Nickname + ": пост \"" + post.Text + "\" видалено.");
+        }
+        else
+        {
+            Console.WriteLine(Nickname + ": не можна видалити чужий пост.");
+        }
+    }
+
+    // Повертає найновіший пост (останній у списку)
+    public Post GetLatestPost()
+    {
+        if (Posts.Count == 0)
+        {
+            return null;
+        }
+        return Posts[Posts.Count - 1];
+    }
+
+    // Виводить останні 5 постів іншого користувача
+    public void ShowLastPosts(User other)
+    {
+        Console.WriteLine(Nickname + " переглядає останні пости " + other.Nickname + ":");
+
+        if (other.Posts.Count == 0)
+        {
+            Console.WriteLine("Постів немає.");
+            return;
+        }
+
+        int shown = 0;
+
+        // Йдемо з кінця списку, бо там найновіші пости
+        for (int i = other.Posts.Count - 1; i >= 0 && shown < 5; i--)
+        {
+            shown++;
+            Console.WriteLine();
+            Console.WriteLine("--- Пост " + shown + " ---");
+            other.Posts[i].Print();
+        }
+    }
+
+    // Ставить лайк чужому посту
+    public void LikePost(Post post)
+    {
+        if (Posts.Contains(post))
+        {
+            Console.WriteLine(Nickname + ": не можна лайкнути власний пост.");
+            return;
+        }
+
+        post.Likes++;
+        Console.WriteLine(Nickname + " лайкає пост \"" + post.Text + "\". Лайків: " + post.Likes);
+    }
+
+    // Пише коментар до чужого поста
+    public void CommentPost(Post post, string text)
+    {
+        if (Posts.Contains(post))
+        {
+            Console.WriteLine(Nickname + ": коментувати можна тільки чужі пости.");
+            return;
+        }
+
+        post.Comments.Add(new Comment(Nickname, text, DateTime.Now));
+        Console.WriteLine(Nickname + " коментує пост \"" + post.Text + "\": " + text);
+    }
+
+    // Виводить інформацію про користувача
+    public void Print()
+    {
+        Console.WriteLine(Name + " | " + Email + " | " + Nickname + " | постів: " + Posts.Count);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+        User[] users = CreateUsers();
+        User olena = users[0];
+        User andrii = users[1];
+        User maria = users[2];
+
+        PrintStep("Користувачі соцмережі");
+        for (int i = 0; i < users.Length; i++)
+        {
+            users[i].Print();
+        }
+
+        PrintStep("1. Олена переглядає останні 5 постів Андрія");
+        olena.ShowLastPosts(andrii);
+
+        PrintStep("2. Лайки і коментарі");
+        Post latest = andrii.GetLatestPost();
+        olena.LikePost(latest);
+        maria.LikePost(latest);
+        maria.CommentPost(latest, "Успіхів на захисті!");
+        olena.CommentPost(latest, "Тримаю кулаки!");
+        andrii.LikePost(latest);   // власний пост - не можна
+
+        PrintStep("3. Андрій створює новий пост");
+        andrii.CreatePost("Захист пройшов успішно!");
+
+        PrintStep("4. Марія переглядає останні 5 постів Андрія");
+        maria.ShowLastPosts(andrii);
+
+        PrintStep("5. Видалення поста");
+        Post newPost = andrii.GetLatestPost();
+        maria.DeletePost(newPost);    // чужий пост - не можна
+        andrii.DeletePost(newPost);   // власний пост - можна
+
+        PrintStep("6. Олена знову переглядає пости Андрія");
+        olena.ShowLastPosts(andrii);
+
+        Console.WriteLine();
+        Console.WriteLine("Натисніть будь-яку клавішу, щоб завершити...");
+        Console.ReadKey();
+    }
+
+    // Створює користувачів і їхні початкові пости
+    static User[] CreateUsers()
+    {
+        User olena = new User("Олена Коваль", "olena.koval@gmail.com", "@olena_k");
+        olena.AddPost("Привіт усім! Це мій перший пост.", new DateTime(2026, 11, 3, 10, 0, 0));
+        olena.AddPost("Сьогодні була на виставці сучасного мистецтва.", new DateTime(2026, 11, 18, 19, 30, 0));
+
+        User andrii = new User("Андрій Шевченко", "andrii.shevchenko@gmail.com", "@andrii_sh");
+        andrii.AddPost("Почав вивчати C#!", new DateTime(2026, 11, 1, 9, 15, 0));
+        andrii.AddPost("Перша програма запрацювала!", new DateTime(2026, 11, 5, 18, 40, 0));
+        andrii.AddPost("Хто йде на хакатон у суботу?", new DateTime(2026, 11, 10, 12, 0, 0));
+        andrii.AddPost("Дочитав книжку про алгоритми.", new DateTime(2026, 11, 15, 20, 30, 0));
+        andrii.AddPost("Ранкова пробіжка - 5 км.", new DateTime(2026, 11, 20, 8, 5, 0));
+        andrii.AddPost("Готуюся до захисту практичної.", new DateTime(2026, 11, 25, 16, 45, 0));
+
+        User maria = new User("Марія Бондар", "maria.bondar@gmail.com", "@maria_b");
+        maria.AddPost("Нарешті вихідні!", new DateTime(2026, 11, 22, 11, 20, 0));
+
+        User[] users = { olena, andrii, maria };
+        return users;
+    }
+
+    // Виводить заголовок кроку симуляції
+    static void PrintStep(string title)
+    {
+        Console.WriteLine();
+        Console.WriteLine("========== " + title + " ==========");
+    }
+}
