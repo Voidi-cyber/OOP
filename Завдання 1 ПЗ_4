@@ -1,0 +1,226 @@
+using System;
+
+struct Product
+{
+    public string Name;     // назва товару
+    public int Price;       // ціна (грн)
+    public int Quantity;    // скільки штук є в магазині
+
+    public Product(string name, int price, int quantity)
+    {
+        Name = name;
+        Price = price;
+        Quantity = quantity;
+    }
+}
+
+class Customer
+{
+    public int CardNumber;   // номер картки (1-1000)
+    public int Money;        // скільки грошей залишилось
+    public int ItemsBought;  // скільки товарів купив
+    public int MoneySpent;   // скільки грошей витратив
+
+    public Customer(int cardNumber, int money)
+    {
+        CardNumber = cardNumber;
+        Money = money;
+        ItemsBought = 0;
+        MoneySpent = 0;
+    }
+}
+
+class Shop
+{
+    public Product[] Products;  // усі товари магазину
+    public int Profit;          // прибуток магазину
+
+    public Shop(Product[] products)
+    {
+        Products = products;
+        Profit = 0;
+    }
+
+    // Шукає товар, який покупець може купити:
+    // товар має бути в наявності і коштувати не більше, ніж гроші покупця.
+    // Пошук починається з випадкового товару, щоб покупки були різними.
+    // Повертає номер товару в масиві або -1, якщо купити нічого не можна.
+    public int FindProductFor(Customer customer, Random rnd)
+    {
+        int start = rnd.Next(Products.Length);
+
+        for (int k = 0; k < Products.Length; k++)
+        {
+            int i = (start + k) % Products.Length;
+
+            if (Products[i].Quantity > 0 && Products[i].Price <= customer.Money)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // Продаж одного товару покупцю
+    public void Sell(Customer customer, int index)
+    {
+        int price = Products[index].Price;
+
+        Products[index].Quantity--;      // товару стало на 1 менше
+        customer.Money -= price;         // у покупця менше грошей
+        customer.MoneySpent += price;    // запам'ятовуємо, скільки витратив
+        customer.ItemsBought++;          // і скільки купив
+        Profit += price;                 // прибуток магазину зростає
+
+        Console.WriteLine("Картка " + customer.CardNumber + " купила \"" + Products[index].Name +
+                          "\" за " + price + " грн. Залишок: " + customer.Money + " грн");
+    }
+
+    // Чи залишився в магазині хоч один товар
+    public bool HasProducts()
+    {
+        for (int i = 0; i < Products.Length; i++)
+        {
+            if (Products[i].Quantity > 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+
+class Program
+{
+    static Random rnd = new Random();
+
+    static void Main()
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+        Console.Write("Введіть кількість покупців: ");
+        int count = int.Parse(Console.ReadLine());
+
+        if (count <= 0)
+        {
+            Console.WriteLine("Кількість покупців має бути більше 0.");
+            return;
+        }
+
+        Customer[] customers = CreateCustomers(count);
+        Shop shop = new Shop(CreateProducts());
+
+        PrintCustomers(customers);
+        Simulate(shop, customers);
+        PrintResults(shop, customers);
+    }
+
+    // Створює покупців з випадковою карткою і випадковою сумою грошей
+    static Customer[] CreateCustomers(int count)
+    {
+        Customer[] customers = new Customer[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            int card = rnd.Next(1, 1001);       
+            int money = rnd.Next(1000, 10001);  
+            customers[i] = new Customer(card, money);
+        }
+
+        return customers;
+    }
+
+    // Створює товари магазину: назва, ціна, кількість
+    static Product[] CreateProducts()
+    {
+        Product[] products =
+        {
+            new Product("Хліб", 30, 20),
+            new Product("Молоко", 45, 20),
+            new Product("Яблука", 50, 20),
+            new Product("Шоколад", 60, 15),
+            new Product("Чай", 120, 10),
+            new Product("Сир", 180, 10),
+            new Product("Ковбаса", 250, 10),
+            new Product("Кава", 350, 8),
+            new Product("Навушники", 900, 5),
+            new Product("Телефон", 7000, 2)
+        };
+
+        return products;
+    }
+
+    // Виводить список покупців на початку
+    static void PrintCustomers(Customer[] customers)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Покупці:");
+        for (int i = 0; i < customers.Length; i++)
+        {
+            Console.WriteLine("Картка " + customers[i].CardNumber + ", гроші: " + customers[i].Money + " грн");
+        }
+        Console.WriteLine();
+    }
+
+    // Симуляція: покупці по черзі купують по одному товару.
+    // Цикл триває, поки хоч хтось може щось купити.
+    static void Simulate(Shop shop, Customer[] customers)
+    {
+        bool someoneBought = true;
+
+        while (someoneBought)
+        {
+            someoneBought = false;
+
+            for (int i = 0; i < customers.Length; i++)
+            {
+                int index = shop.FindProductFor(customers[i], rnd);
+
+                if (index != -1)
+                {
+                    shop.Sell(customers[i], index);
+                    someoneBought = true;
+                }
+            }
+        }
+    }
+
+    // Виводить підсумки
+    static void PrintResults(Shop shop, Customer[] customers)
+    {
+        Customer mostItems = customers[0];  
+        Customer mostSpent = customers[0];  
+
+        for (int i = 1; i < customers.Length; i++)
+        {
+            if (customers[i].ItemsBought > mostItems.ItemsBought)
+            {
+                mostItems = customers[i];
+            }
+            if (customers[i].MoneySpent > mostSpent.MoneySpent)
+            {
+                mostSpent = customers[i];
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("===== ПІДСУМКИ =====");
+
+        if (shop.HasProducts())
+        {
+            Console.WriteLine("Симуляцію завершено: у покупців не вистачає грошей на товари, що залишились.");
+        }
+        else
+        {
+            Console.WriteLine("Симуляцію завершено: усі товари розкуплено.");
+        }
+
+        Console.WriteLine("Прибуток магазину: " + shop.Profit + " грн");
+        Console.WriteLine("Найбільше товарів купила картка " + mostItems.CardNumber +
+                          " (" + mostItems.ItemsBought + " шт.)");
+        Console.WriteLine("Найбільше грошей витратила картка " + mostSpent.CardNumber +
+                          " (" + mostSpent.MoneySpent + " грн)");
+    }
+}
