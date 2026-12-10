@@ -1,0 +1,47 @@
+using System;
+using System.Linq;
+
+public class SimpleCipher
+{
+    private const int AlphabetSize = 26;
+    private const int RandomKeyLength = 100;
+
+    private static readonly Random random = new Random();
+
+    public SimpleCipher()
+    {
+        Key = new string(Enumerable
+            .Range(0, RandomKeyLength)
+            .Select(_ => (char)('a' + random.Next(AlphabetSize)))
+            .ToArray());
+    }
+
+    public SimpleCipher(string key)
+    {
+        Key = key;
+    }
+
+    public string Key { get; }
+
+    public string Encode(string plaintext)
+    {
+        return Shift(plaintext, 1);
+    }
+
+    public string Decode(string ciphertext)
+    {
+        return Shift(ciphertext, -1);
+    }
+
+    private string Shift(string text, int direction)
+    {
+        return new string(text
+            .Select((c, i) =>
+            {
+                int shift = (Key[i % Key.Length] - 'a') * direction;
+                int position = (c - 'a' + shift + AlphabetSize) % AlphabetSize;
+                return (char)('a' + position);
+            })
+            .ToArray());
+    }
+}
