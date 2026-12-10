@@ -1,0 +1,27 @@
+using System.Collections.Generic;
+
+public static class PythagoreanTriplet
+{
+    public static IEnumerable<(int a, int b, int c)> TripletsWithSum(int sum)
+    {
+        long n = sum;
+
+        for (long a = 1; a < n / 3; a++)
+        {
+            long numerator = n * n - 2 * n * a;
+            long denominator = 2 * (n - a);
+
+            if (numerator % denominator != 0)
+                continue;
+
+            long b = numerator / denominator;
+
+            if (b <= a)
+                break;
+
+            long c = n - a - b;
+
+            yield return ((int)a, (int)b, (int)c);
+        }
+    }
+}
