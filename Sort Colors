@@ -1,0 +1,24 @@
+public class Solution 
+{
+    public void SortColors(int[] nums) {
+        int low = 0;               // межа для 0: все ліворуч від low — нулі
+        int mid = 0;               // поточний елемент
+        int high = nums.Length - 1; // межа для 2: все праворуч від high — двійки
+
+        while (mid <= high) {
+            if (nums[mid] == 0) {
+                (nums[low], nums[mid]) = (nums[mid], nums[low]);
+                low++;
+                mid++;
+            }
+            else if (nums[mid] == 1) {
+                mid++;
+            }
+            else { // nums[mid] == 2
+                (nums[mid], nums[high]) = (nums[high], nums[mid]);
+                high--;
+                // mid не збільшуємо: елемент, який прийшов з high, ще не перевірений
+            }
+        }
+    }
+}
