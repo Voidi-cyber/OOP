@@ -1,0 +1,37 @@
+using System.Linq;
+
+public static class FlowerField
+{
+    public static string[] Annotate(string[] input)
+    {
+        return input
+            .Select((line, row) => new string(line
+                .Select((cell, col) => cell == '*' ? '*' : CountToChar(CountFlowers(input, row, col)))
+                .ToArray()))
+            .ToArray();
+    }
+
+    private static int CountFlowers(string[] garden, int row, int col)
+    {
+        int count = 0;
+
+        for (int r = row - 1; r <= row + 1; r++)
+        {
+            for (int c = col - 1; c <= col + 1; c++)
+            {
+                if (r < 0 || r >= garden.Length || c < 0 || c >= garden[r].Length)
+                    continue;
+
+                if (garden[r][c] == '*')
+                    count++;
+            }
+        }
+
+        return count;
+    }
+
+    private static char CountToChar(int count)
+    {
+        return count == 0 ? ' ' : (char)('0' + count);
+    }
+}
