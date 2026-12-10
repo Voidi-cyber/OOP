@@ -1,0 +1,49 @@
+public class Solution 
+{
+    public ListNode SortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+
+        int length = 0;
+        for (ListNode node = head; node != null; node = node.next) length++;
+
+        ListNode dummy = new ListNode(0, head);
+
+        for (int size = 1; size < length; size <<= 1) {
+            ListNode prev = dummy;
+            ListNode curr = dummy.next;
+
+            while (curr != null) {
+                ListNode left = curr;
+                ListNode right = Split(left, size);
+                curr = Split(right, size);
+                prev = Merge(left, right, prev);
+            }
+        }
+
+        return dummy.next;
+    }
+
+    private ListNode Split(ListNode head, int size) {
+        for (int i = 1; head != null && i < size; i++) head = head.next;
+        if (head == null) return null;
+        ListNode rest = head.next;
+        head.next = null;
+        return rest;
+    }
+
+    private ListNode Merge(ListNode l1, ListNode l2, ListNode tail) {
+        while (l1 != null && l2 != null) {
+            if (l1.val <= l2.val) {
+                tail.next = l1;
+                l1 = l1.next;
+            } else {
+                tail.next = l2;
+                l2 = l2.next;
+            }
+            tail = tail.next;
+        }
+        tail.next = l1 ?? l2;
+        while (tail.next != null) tail = tail.next;
+        return tail;
+    }
+}
