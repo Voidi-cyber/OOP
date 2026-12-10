@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+
+public static class Wordy
+{
+    private static readonly Dictionary<string, Func<int, int, int>> Operations =
+        new Dictionary<string, Func<int, int, int>>
+        {
+            ["plus"] = (x, y) => x + y,
+            ["minus"] = (x, y) => x - y,
+            ["multiplied"] = (x, y) => x * y,
+            ["divided"] = (x, y) => x / y
+        };
+
+    public static int Answer(string question)
+    {
+        const string prefix = "What is";
+
+        if (!question.StartsWith(prefix) || !question.EndsWith("?"))
+            throw new ArgumentException("Unknown question.");
+
+        string body = question
+            .Substring(prefix.Length, question.Length - prefix.Length - 1)
+            .Replace("multiplied by", "multiplied")
+            .Replace("divided by", "divided");
+
+        string[] tokens = body.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (tokens.Length == 0)
+            throw new ArgumentException("Syntax error.");
+
+        int result = ParseNumber(tokens[0]);
+
+        for (int i = 1; i < tokens.Length; i += 2)
+        {
+            if (!Operations.TryGetValue(tokens[i], out var operation))
+                throw new ArgumentException("Unknown operation.");
+
+            if (i + 1 >= tokens.Length)
+                throw new ArgumentException("Syntax error.");
+
+            result = operation(result, ParseNumber(tokens[i + 1]));
+        }
+
+        return result;
+    }
+
+    private static int ParseNumber(string token)
+    {
+        if (!int.TryParse(token, out int number))
+            throw new ArgumentException("Syntax error.");
+
+        return number;
+    }
+}
