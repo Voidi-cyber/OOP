@@ -1,0 +1,27 @@
+using System.Linq;
+
+public static class Bob
+{
+    public static string Response(string statement)
+    {
+        string text = statement.Trim();
+
+        bool isSilence = text.Length == 0;
+        bool isQuestion = text.EndsWith("?");
+        bool isYelling = text.Any(char.IsLetter) && text.ToUpper() == text;
+
+        if (isSilence)
+            return "Fine. Be that way!";
+
+        if (isYelling && isQuestion)
+            return "Calm down, I know what I'm doing!";
+
+        if (isYelling)
+            return "Whoa, chill out!";
+
+        if (isQuestion)
+            return "Sure.";
+
+        return "Whatever.";
+    }
+}
